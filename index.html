@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>פורטל תכנון טיול ליפן – אפריל 2027 | מבוסס מסלול דרכים</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .day-body { display: block !important; }
+    }
+    .drag-over {
+      outline: 2px dashed var(--primary);
+      outline-offset: 2px;
+    }
+    .tab-scroll::-webkit-scrollbar { height: 4px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 text-sm">
+  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header & Date Engine -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+              🌸 מבוסס מסלול דרכים TRAVEL
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+              2 זוגות (4 מטיילים) • ללא פארקי שעשועים
+            </span>
+            <span id="saveBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--border)]">
+              נשמר אוטומטית בדפדפן
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            יפן – ארץ השמש העולה | פורטל תכנון מודולרי (אפריל 2027)
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            תרבות, מקדשים, גנים, אונסן, קולינריה ונופי האלפים היפניים • גרירת ימים, הזזת פעילויות, החלפת מלונות וחישוב תאריכים אוטומטי
+          </p>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 no-print shrink-0">
+          <button id="btnCopyWhatsapp" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            📋 העתק סיכום לוואטסאפ
+          </button>
+          <button id="btnExportJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+            ⬇️ ייצוא JSON
+          </button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+            ⬆️ ייבוא JSON
+            <input id="inputImportJson" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="btnPrint" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+            🖨️ הדפסה / PDF
+          </button>
+          <button id="btnReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--error)] bg-[var(--content)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer">
+            ↺ איפוס לברירת המחדל
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Flight & Date Settings -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-[var(--card-border)]">
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <label for="departIsraelDate" class="block text-xs font-medium text-[var(--muted-foreground)]">המראה מישראל</label>
+          <div class="flex items-center gap-2">
+            <input id="departIsraelDate" type="date" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium" />
+            <button id="btnAutoDepart" type="button" title="סנכרן ליום לפני הנחיתה" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] whitespace-nowrap cursor-pointer">סנכרן</button>
+          </div>
+          <div id="departIsraelText" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <label for="arrivalDate" class="block text-xs font-medium text-[var(--muted-foreground)]">נחיתה בטוקיו (יום 1)</label>
+          <div class="flex items-center gap-2">
+            <input id="arrivalDate" type="date" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium" />
+            <input id="arrivalTime" type="time" class="w-24 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs font-medium" />
+          </div>
+          <div id="arrivalText" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 space-y-1">
+          <label for="returnTime" class="block text-xs font-medium text-[var(--muted-foreground)]">טיסת חזור מטוקיו (מחושב אוטומטית)</label>
+          <div class="flex items-center gap-2">
+            <input id="returnDateReadonly" type="text" readonly class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium opacity-90" />
+            <input id="returnTime" type="time" class="w-24 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs font-medium" />
+          </div>
+          <div id="returnText" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 flex flex-col justify-between">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">תחבורה באלפים היפניים</span>
+          <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+            <button id="modeCarBtn" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer text-center">
+              🚗 רכב שכור
+            </button>
+            <button id="modeTransitBtn" type="button" class="px-2 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer text-center">
+              🚆 ציבורית בלבד
+            </button>
+          </div>
+          <div id="alpsModeHint" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
+        </div>
+      </div>
+
+      <!-- Live Stats Bar -->
+      <div id="statsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1"></div>
+
+      <!-- Dynamic Route Ribbon -->
+      <div class="space-y-1.5 pt-1">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>רצף המסלול והלינות (לחצו על אזור לסינון מהיר):</span>
+          <button id="btnClearRegionFilter" type="button" class="text-[var(--link)] hover:underline hidden cursor-pointer">הצג את כל הימים</button>
+        </div>
+        <div id="routeRibbon" class="flex items-center gap-2 overflow-x-auto tab-scroll pb-1"></div>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto tab-scroll no-print" role="tablist">
+      <button data-tab="days" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap cursor-pointer">
+        📅 לוח ימים מודולרי
+      </button>
+      <button data-tab="hotels" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap cursor-pointer">
+        🏨 מלונות ולינות
+      </button>
+      <button data-tab="transport" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap cursor-pointer">
+        🚄 תחבורה, רכב ומזוודות
+      </button>
+      <button data-tab="prep" type="button" class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap cursor-pointer">
+        🍜 אוכל, סאקורה והכנות
+      </button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main>
+      <!-- TAB 1: MODULAR DAYS -->
+      <section id="panel-days" class="space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <input id="daySearch" type="search" placeholder="חיפוש יעד, מקדש, מסעדה, מלון או הערה..." class="w-full bg-[var(--content)] text-[var(--foreground)] placeholder-[var(--placeholder)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnExpandAll" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">פתח הכל</button>
+              <button id="btnCollapseAll" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">כווץ הכל</button>
+              <button id="btnAddDay" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ הוסף יום חדש</button>
+            </div>
+          </div>
+          <div id="regionFilterBar" class="flex items-center gap-1.5 overflow-x-auto tab-scroll pb-1"></div>
+        </div>
+
+        <div id="daysList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: HOTELS & STAYS -->
+      <section id="panel-hotels" class="hidden space-y-4">
+        <div id="hotelBudgetBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">רצף לינות מחושב לפי לוח הימים</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">החלפת מלון כאן תחליף אותו אוטומטית בכל הימים הרצופים של אותו מקטע שהייה</p>
+            </div>
+          </div>
+          <div id="staysContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Catalog & Add Custom Hotel -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">קטלוג מלונות דרכים + חלופות מהקובץ המצורף</h3>
+            <div id="hotelCatalogList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">+ הוסף מלון מותאם אישית לקטלוג</h3>
+            <form id="addHotelForm" class="space-y-2.5">
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">שם המלון</label>
+                <input id="newHotelName" type="text" required placeholder="לדוגמה: Hotel Gracery Shinjuku" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">עיר / אזור</label>
+                  <select id="newHotelRegion" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs"></select>
+                </div>
+                <div>
+                  <label class="block text-xs text-[var(--muted-foreground)] mb-1">מחיר משוער ללילה לחדר (₪)</label>
+                  <input id="newHotelPrice" type="number" min="0" step="50" value="900" class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">אתר אינטרנט (אופציונלי)</label>
+                <input id="newHotelUrl" type="url" placeholder="https://..." class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs text-[var(--muted-foreground)] mb-1">טלפון / הערה</label>
+                <input id="newHotelNotes" type="text" placeholder="קרוב לתחנה / אונסן / ביטול חינם..." class="w-full bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />
+              </div>
+              <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+                שמור מלון בקטלוג
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRANSPORT, CAR & LUGGAGE -->
+      <section id="panel-transport" class="hidden space-y-4">
+        <div id="transportDynamicSummary" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold flex items-center gap-2">🚗 מדריך השכרת רכב באלפים (2 זוגות)</h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-[var(--foreground)]">
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>קטגוריית רכב מומלצת:</strong> מיניוואן 7–8 מושבים (כגון Toyota Noah / Voxy / Alphard או Honda Stepwgn). 4 מבוגרים + 4 מזוודות גדולות לא נכנסים בנוחות ברכב 5 מושבים רגיל!
+              </li>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>איסוף והחזרה (One-Way):</strong> איסוף ביום 4 בתחנת <strong>Odawara</strong> (35 דק׳ בשינקנסן מטוקיו) או <strong>Shinjuku</strong>, והחזרה ביום 7/8 בתחנת <strong>Kanazawa</strong> (כך נמנעים מנהיגה בערים הגדולות).
+              </li>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>חובה – רישיון נהיגה בינלאומי אמנת ז׳נבה 1949:</strong> להנפיק בישראל בממסי/טלדור (חוברת נייר עם חותמת 1949) + רישיון ישראלי בתוקף + דרכון. יפן <strong>לא</strong> מכבדת רישיון לפי אמנת וינה 1968 או רישיון דיגיטלי.
+              </li>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>כרטיס ETC לכבישי אגרה ונהיגה בשמאל:</strong> לבקש מהסוכנות מכשיר + כרטיס <strong>ETC</strong> (אגרה אוטומטית בכבישים מהירים) ולבדוק זמינות צמיגים מתאימים אם יש שלג שולי בהרי נגאנו בתחילת אפריל.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold flex items-center gap-2">🧳 תכנית שליחת מזוודות (Takkyubin / Yamato)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">מבוסס על הניסיון מקובץ האקסל שלכם (כ־1,500–2,500 ין למזוודה, מגיעה למחרת לקבלה של המלון הבא):</p>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">משלוח 1 (אופציונלי אם בוחרים תחבורה ציבורית באלפים): טוקיו ← קיוטו</div>
+                <div class="text-xs text-[var(--muted-foreground)]">אם שוכרים רכב לאלפים – המזוודות אתכם בתא המטען של המיניוואן ואין צורך במשלוח הראשון! אם נוסעים בתחבורה ציבורית – שולחים בבוקר יום 4 מהמלון בטוקיו לקיוטו ויוצאים ל־4 ימים עם טרולי/תיק גב.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">משלוח 2 (מומלץ מאוד לכולם): קיוטו ← טוקיו (חזרה)</div>
+                <div class="text-xs text-[var(--muted-foreground)]">בבוקר יום 12/13 שולחים את המזוודות הגדולות מ־Miyako Kyoto ישירות למלון בטוקיו (שימתינו ביום 15), ומטיילים 2 לילות לאוקיאמה והירושימה עם תיק קל/טרולי קטן בלבד.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold flex items-center gap-2">🚄 JR Pass מול כרטיסים בודדים + פאס אזורי</h3>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>JR Pass ארצי (14 יום):</strong> אחרי התייקרות אוקטובר 2023 (כ־80,000 ין לאדם ל־14 יום), לרוב <strong>אינו משתלם</strong> במסלול הזה – במיוחד כשמקטע האלפים הוא ברכב שכור.
+              </li>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>השילוב החסכוני המומלץ:</strong>
+                <div class="mt-1 space-y-1 text-xs text-[var(--muted-foreground)]">
+                  <div>• <strong>קיוטו ↔ אוקיאמה ↔ הירושימה + מיאג׳ימה (מעבורת JR):</strong> כדאי לבדוק <strong>JR West Kansai-Hiroshima Area Pass</strong> (5 ימים) או כרטיסים בודדים ב־SmartEX.</div>
+                  <div>• <strong>שמירת מקומות מראש למזוודות גדולות:</strong> ברכבות טוקאידו/סאניו שינקנסן, למושבים אחרונים עם מקום למזוודה גדולה (&gt;160 ס״מ) נדרש סימון חינמי מראש ב־SmartEX.</div>
+                </div>
+              </li>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>כרטיס IC עירוני (Suica / Pasmo):</strong> להוסיף מראש ל־Apple Wallet (iPhone) לפני הנחיתה או לרכוש Welcome Suica בנחיתה בשדה לתחבורה עירונית בטוקיו, קיוטו, נארה ואוסקה.
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold flex items-center gap-2">🚌 מסלול חלופי בתחבורה ציבורית בלבד (האלפים)</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">למקרה שתחליטו לוותר על השכרת רכב ולנסוע רק ברכבות ואוטובוסים:</p>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><strong>יום 4 (האקונה ופוג׳י):</strong> רכבת Odakyu Romancecar להאקונה יומוטו + אוטובוס/רכבל בהאקונה ואוטובוס לקוואגוצ׳יקו/ימנאשי.</div>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><strong>יום 5 (נגאנו והקופים):</strong> אוטובוס/רכבת לנגאנו + אוטובוס Nagaden לפארק הקופים + רכבת Azusa/Shinano למצומוטו.</div>
+              <li class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><strong>יום 6–7 (טקיאמה ← שירקאווה-גו ← קאנזאווה):</strong> אוטובוס אלפיני Nohi Bus מצומוטו ← טקיאמה ← שירקאווה-גו ← קאנזאווה (חובה להזמין מושבים 30 יום מראש!).</div>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CULINARY, SAKURA & CHECKLIST -->
+      <section id="panel-prep" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Sakura Timing -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">🌸 מפת פריחת הדובדבן (סאקורה) לתאריכים 4–20 באפריל</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">התאריכים שלכם מתיישבים בצורה נדירה עם כיוון התנועה של המסלול של דרכים (מדרום-מזרח צפונה/למעלה בהרים ובהמשך מערבה):</p>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex justify-between gap-2">
+                <div><strong>טוקיו (4–6 באפריל):</strong> סוף שיא הפריחה ו״שלג עלי הכותרת״ (Hanafubuki) בפארק יויוגי, גני הארמון והפארקים.</div>
+                <span class="shrink-0 text-xs font-semibold text-[var(--success)]">עיתוי מצוין</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex justify-between gap-2">
+                <div><strong>פוג׳י, מצומוטו, טקיאמה וקאנזאווה (7–11 באפריל):</strong> האזור הגבוה יותר והחוף המערבי פורחים מאוחר יותר מטוקיו — לרוב בשיא בדיוק באמצע אפריל (טירת מצומוטו וגן קנרוקואן!).</div>
+                <span class="shrink-0 text-xs font-semibold text-[var(--success)]">שיא סאקורה בהרים</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex justify-between gap-2">
+                <div><strong>קיוטו, אוקיאמה והירושימה (12–17 באפריל):</strong> פריחות מאוחרות (Yaezakura / דובדבן בוכה במקדש הייאן, גן קוראקואן ומיאג׳ימה) ואביב ירוק ופורח.</div>
+                <span class="shrink-0 text-xs font-semibold text-[var(--warning)]">פריחה מאוחרת</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Culinary Guide -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold">🍜 מדריך קולינריה לפי ערים (דרכים + המלצות מהאקסל)</h3>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>טוקיו:</strong> סמטאות יאקיטורי ב־<em>Omoide Yokocho</em> (שינג׳וקו) • שוק הדגים <em>Tsukiji Outer Market</em> • גיוקאטסו ב־<em>Gyukatsu Motomura Shibuya</em> • אודון ב־<em>Udon Shin</em> • וואגיו/סוקיאקי בגינזה (<em>Ginza Steak Honten</em> / <em>Hokuto Sukiyaki</em>).
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>האלפים וקאנזאווה:</strong> בשר <em>Hida Beef</em> (וואגיו מקומי) בארוחת קייסקי בטקיאמה • טעימות סאקה ברחוב סנמאצ׳י • קערת דגים טריים (קייסנדון) וגלידת עלה זהב בשוק <em>Omicho</em> בקאנזאווה.
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>קיוטו:</strong> שוק <em>Nishiki</em> • ארוחת קייסקי מסורתית עם מאיקו (מתלמדת גיישה) ברובע גיון • <em>Niyama Kiyamachi</em> (מסעדה ותיקה משנת 1955) • טקס תה ומאצ׳ה.
+              </div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                <strong>אוקיאמה והירושימה:</strong> ארוחת <em>Shabu-Shabu</em> באוקיאמה • <em>Okonomiyaki</em> בסגנון הירושימה (מול הלקוח על פלטה חמה) • צדפות ועוגיות Momiji Manju במיאג׳ימה.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Pre-Trip Checklist -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold">✅ צ׳ק-ליסט הכנות לנסיעה (מבוסס חוברת המטייל של דרכים + האקסל)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">הסימונים נשמרים אוטומטית בדפדפן עבורכם</p>
+            </div>
+            <span id="checklistProgress" class="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          </div>
+          <div id="checklistGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <form id="addChecklistForm" class="flex gap-2 pt-2">
+            <input id="newChecklistInput" type="text" placeholder="הוסף משימת הכנה נוספת..." class="flex-1 bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ הוסף</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 left-4 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--border)] shadow-lg"></div>
+  </div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    // Standalone browser fallback when opened directly outside Antigravity
+    if (!getComputedStyle(document.documentElement).getPropertyValue("--background").trim()) {
+      var fallbackTokens = {
+        "--background": "#f8fafc",
+        "--card": "#ffffff",
+        "--content": "#f1f5f9",
+        "--sidebar": "#ffffff",
+        "--border": "#e2e8f0",
+        "--card-border": "#e2e8f0",
+        "--foreground": "#0f172a",
+        "--muted-foreground": "#475569",
+        "--placeholder": "#94a3b8",
+        "--primary": "#be123c",
+        "--primary-foreground": "#ffffff",
+        "--secondary": "#e2e8f0",
+        "--secondary-foreground": "#0f172a",
+        "--link": "#0284c7",
+        "--success": "#15803d",
+        "--warning": "#b45309",
+        "--error": "#dc2626",
+        "--chart-1": "#be123c",
+        "--chart-2": "#0284c7",
+        "--chart-3": "#0d9488",
+        "--chart-4": "#d97706",
+        "--chart-5": "#7c3aed",
+        "--chart-6": "#4f46e5"
+      };
+      for (var tk in fallbackTokens) {
+        if (Object.prototype.hasOwnProperty.call(fallbackTokens, tk)) {
+          document.documentElement.style.setProperty(tk, fallbackTokens[tk]);
+        }
+      }
+      document.body.style.fontFamily = "'Segoe UI', Tahoma, Arial, sans-serif";
+    }
+
+    var STORAGE_KEY = "japan_portal_drahim_v1";
+
+    var HEBREW_DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+
+    var REGIONS = [
+      { id: "tokyo", name: "טוקיו", color: "var(--chart-1)" },
+      { id: "fuji", name: "האקונה ופוג׳י", color: "var(--chart-2)" },
+      { id: "alps", name: "האלפים היפניים", color: "var(--chart-3)" },
+      { id: "kanazawa", name: "קאנזאווה", color: "var(--chart-4)" },
+      { id: "kyoto", name: "קיוטו ונארה", color: "var(--chart-5)" },
+      { id: "west", name: "אוקיאמה והירושימה", color: "var(--chart-6)" },
+      { id: "flight", name: "טיסה / יציאה", color: "var(--muted-foreground)" }
+    ];
+
+    var CATEGORIES = {
+      culture: { label: "תרבות ומקדשים", icon: "⛩️" },
+      nature: { label: "נופים וטבע", icon: "🏔️" },
+      food: { label: "אוכל וקולינריה", icon: "🍜" },
+      onsen: { label: "אונסן ומנוחה", icon: "♨️" },
+      logistics: { label: "לוגיסטיקה ונסיעה", icon: "🚄" }
+    };
+
+    var TRANSIT_MODES = {
+      metro: { label: "מטרו / רכבת עירונית", icon: "🚇" },
+      car: { label: "רכב שכור (מיניוואן)", icon: "🚗" },
+      shinkansen: { label: "רכבת שינקנסן", icon: "🚄" },
+      train: { label: "רכבת + מעבורת", icon: "⛴️" },
+      flight: { label: "נחיתה / המראה", icon: "✈️" }
+    };
+
+    function createDefaultHotels() {
+      return [
+        {
+          id: "h-lavista",
+          name: "La Vista Tokyo Bay, Tokyo",
+          region: "tokyo",
+          source: "דרכים TRAVEL",
+          url: "https://dormy-hotels.com/resort/hotels/la_tokyobay/",
+          phone: "+81 3-5548-2001",
+          pricePerNight: 850,
+          notes: "מלון דגל של דרכים בטוקיו עם אונסן בקומה העליונה ונוף למפרץ"
+        },
+        {
+          id: "h-motosu",
+          name: "Motosu Phoenix Hotel, Yamanashi",
+          region: "fuji",
+          source: "דרכים TRAVEL",
+          url: "https://m-phoenix.com/",
+          phone: "+81 555-20-6810",
+          pricePerNight: 950,
+          notes: "מלון אונסן שקט באזור חמשת האגמים של הר פוג׳י"
+        },
+        {
+          id: "h-buena",
+          name: "Buena Vista Hotel, Matsumoto",
+          region: "alps",
+          source: "דרכים TRAVEL",
+          url: "https://www.buena-vista.co.jp/",
+          phone: "+81 263-37-0111",
+          pricePerNight: 720,
+          notes: "מלון מרכזי ונוח במצומוטו, קרוב לטירה ולמרכז העיר"
+        },
+        {
+          id: "h-associa",
+          name: "Associa Takayama Resort, Takayama",
+          region: "alps",
+          source: "דרכים TRAVEL",
+          url: "https://www.associa.com/tky/",
+          phone: "+81 577-36-0001",
+          pricePerNight: 1150,
+          notes: "ריזורט אלפיני עם מרחצאות אונסן פנורמיים וארוחות קייסקי"
+        },
+        {
+          id: "h-kanazawa",
+          name: "ANA Crowne Plaza Hotel, Kanazawa",
+          region: "kanazawa",
+          source: "דרכים TRAVEL",
+          url: "https://www.anacrowneplaza-kanazawa.jp/",
+          phone: "+81 76-224-6111",
+          pricePerNight: 780,
+          notes: "צמוד לתחנת קאנזאווה – מעולה להחזרת רכב ולעלייה נוחה לרכבת לקיוטו"
+        },
+        {
+          id: "h-miyako",
+          name: "Miyako Hotel Kyoto Hachijo, Kyoto",
+          region: "kyoto",
+          source: "דרכים TRAVEL",
+          url: "https://www.miyakohotels.ne.jp/kyoto-hachijo/",
+          phone: "+81 75-661-7111",
+          pricePerNight: 920,
+          notes: "מול תחנת קיוטו (יציאת Hachijo) – מושלם לטיולי יום לנארה, פושימי ואוקיאמה"
+        },
+        {
+          id: "h-okayama",
+          name: "Kokusai Hotel, Okayama",
+          region: "west",
+          source: "דרכים TRAVEL",
+          url: "https://www.okayamakokusaihotel.jp/",
+          phone: "+81 86-273-7311",
+          pricePerNight: 680,
+          notes: "מלון נעים על גבעה מעל אוקיאמה עם נוף לעיר"
+        },
+        {
+          id: "h-rihga",
+          name: "Rihga Royal Hotel, Hiroshima",
+          region: "west",
+          source: "דרכים TRAVEL",
+          url: "https://www.rihga.co.jp/hiroshima",
+          phone: "+81 82-502-1121",
+          pricePerNight: 750,
+          notes: "מרחק הליכה מפארק השלום וטירת הירושימה"
+        },
+        {
+          id: "h-tenyu",
+          name: "Hakone Kowakien Ten-Yu (חלופה מהאקסל)",
+          region: "fuji",
+          source: "אקסל / מסלול שאול",
+          url: "https://www.ten-yu.com/",
+          phone: "",
+          pricePerNight: 2100,
+          notes: "ריוקן יוקרתי עם אונסן פרטי בחדר – ניתן לבחור כחלופה ללילה באזור האקונה"
+        },
+        {
+          id: "h-vischio",
+          name: "Hotel Vischio Kyoto by Granvia (חלופה מהאקסל)",
+          region: "kyoto",
+          source: "אקסל / מסלול שאול",
+          url: "https://www.hotelvischio-kyoto.jp/",
+          phone: "",
+          pricePerNight: 880,
+          notes: "חלופה מעולה צמודה לתחנת קיוטו"
+        },
+        {
+          id: "h-cerulean",
+          name: "Cerulean Tower Tokyu Hotel, Shibuya (חלופה מהאקסל)",
+          region: "tokyo",
+          source: "אקסל / מסלול שאול",
+          url: "https://www.tokyuhotels.co.jp/cerulean-e/",
+          phone: "",
+          pricePerNight: 1650,
+          notes: "מלון 5 כוכבים בשיבויה – מצוין ללילות הסיום בטוקיו אם מעדיפים מרכז העיר על פני המפרץ"
+        },
+        {
+          id: "h-shiomi",
+          name: "Tokyo Bay Shiomi Prince Hotel (חלופה מהאקסל)",
+          region: "tokyo",
+          source: "אקסל / מסלול שאול",
+          url: "https://www.princehotels.co.jp/shiomi/",
+          phone: "",
+          pricePerNight: 780,
+          notes: "150 מ׳ מתחנת שיומי עם מרחצאות יפניים נוחים"
+        }
+      ];
+    }
+
+    function uid() {
+      return "id_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function act(text, category, optional, done) {
+      return { id: uid(), text: text, category: category || "culture", optional: !!optional, done: !!done };
+    }
+
+    function createDefaultDays() {
+      return [
+        {
+          id: "d1",
+          title: "נחיתה בטוקיו, הגעה למלון וטעימה ראשונה",
+          region: "tokyo",
+          hotelId: "h-lavista",
+          transport: "flight",
+          drahimRef: "התאמה לנחיתה 17:00",
+          notes: "הנפקת Suica / הפעלת Suica בארנק Apple לפני היציאה מהשדה + הפעלת eSIM. ל־4 מבוגרים + 4 מזוודות, הסעה פרטית מראש משדה התעופה למלון משתלמת ונוחה במיוחד.",
+          expanded: true,
+          activities: [
+            act("נחיתה בטוקיו בשעה 17:00, ביקורת דרכונים ואיסוף כבודה", "logistics", false, false),
+            act("הנפקת כרטיס IC (Suica / Pasmo) לתחבורה עירונית והפעלת eSIM", "logistics", false, false),
+            act("העברה למלון La Vista Tokyo Bay, צ׳ק-אין והתרעננות", "logistics", false, false),
+            act("ארוחת ערב קלה וראמן/איזקאיה ראשונה באזור המלון והרפיה מהטיסה", "food", false, false)
+          ]
+        },
+        {
+          id: "d2",
+          title: "טוקיו הקלאסית והמודרנית: ארמון הקיסר, מגדל טוקיו ואודאיבה",
+          region: "tokyo",
+          hotelId: "h-lavista",
+          transport: "metro",
+          drahimRef: "דרכים יום 2",
+          notes: "באפריל הגנים המזרחיים של ארמון הקיסר וגני שיבא מרהיבים בפריחת האביב. אם רוצים לכלול את teamLab Planets (מוזיאון אמנות דיגיטלית, לא פארק שעשועים) – יש להזמין כרטיס מראש כחודש–חודשיים לפני.",
+          expanded: false,
+          activities: [
+            act("גני ארמון הקיסר (Imperial Palace East Gardens) ורובע מארונוצ׳י", "culture", false, false),
+            act("צפייה מבחוץ בבית הדאייט (הפרלמנט) ובמגדל טוקיו / פארק שיבא", "culture", false, false),
+            act("חציית גשר ריינבו לטיילת המרינה באי אודאיבה ושקיעה מעל המפרץ", "nature", false, false),
+            act("אופציונלי (תרבות ואמנות דיגיטלית): מוזיאון teamLab Planets TOKYO (הזמנה מראש)", "culture", true, false),
+            act("ארוחת ערב משותפת באזור אודאיבה / טוקיו ביי", "food", false, false)
+          ]
+        },
+        {
+          id: "d3",
+          title: "מערב טוקיו: מקדש מייג׳י, הרג׳וקו, שיבויה ושינג׳וקו",
+          region: "tokyo",
+          hotelId: "h-lavista",
+          transport: "metro",
+          drahimRef: "דרכים יום 3 + תוספות שינג׳וקו",
+          notes: "יום אידיאלי במטרו (קו ימאנוטה). אם בחרתם תחבורה ציבורית באלפים – מכינים הערב מזוודות לשליחה בבוקר לקיוטו. אם שוכרים מיניוואן – המזוודות עולות אתכם מחר לרכבת לאודווארה.",
+          expanded: false,
+          activities: [
+            act("פתיחת בוקר שלווה במקדש מייג׳י (Meiji Jingu) וטיול סאקורה בפארק יויוגי", "culture", false, false),
+            act("שיטוט ברחוב טאקשיטה בהרג׳וקו ושדרת אומוטסנדו המעוצבת (בתי קפה ואדריכלות)", "culture", false, false),
+            act("מעבר החצייה המפורסם של שיבויה, פסל האצ׳יקו ותצפית עירונית", "culture", false, false),
+            act("תצפית חינמית מבניין עיריית טוקיו בשינג׳וקו (202 מ׳ + מופע אור-קולי בערב)", "nature", false, false),
+            act("ארוחת ערב בסמטת היאקיטורי ההיסטורית Omoide Yokocho בשינג׳וקו", "food", false, false)
+          ]
+        },
+        {
+          id: "d4",
+          title: "האקונה, המוזיאון הפתוח, אגם אשי והגעה לימנאשי (הר פוג׳י)",
+          region: "fuji",
+          hotelId: "h-motosu",
+          transport: "car",
+          drahimRef: "דרכים יום 4",
+          notes: "המלצה חמה ל־2 זוגות: שינקנסן בבוקר מטוקיו לאודווארה (35 דק׳) ואיסוף מיניוואן 7–8 מושבים ל־4 ימי האלפים. (במצב תחבורה ציבורית: רומנסקאר להאקונה + Hakone Free Pass).",
+          expanded: false,
+          activities: [
+            act("יציאה בשינקנסן לאודווארה ואיסוף רכב שכור (או רכבת Odakyu בהגדרת ציבורית)", "logistics", false, false),
+            act("המוזיאון הפתוח בהאקונה (Hakone Open-Air Museum) – פסלים בטבע ומתחם פיקאסו", "culture", false, false),
+            act("אגם אשי, מקדש האקונה עם שער הטורי במים ותצפית להר פוג׳י", "nature", false, false),
+            act("מוזיאון הקימונו והאמנות של איצ׳יקו קובוטה באזור אגם קוואגוצ׳יקו", "culture", false, false),
+            act("רחצה במרחצאות מים חמים טבעיים (Onsen) וארוחת ערב במלון בימנאשי", "onsen", false, false)
+          ]
+        },
+        {
+          id: "d5",
+          title: "חבל נגאנו: חוות הוואסאבי, פארק קופי השלג ומצומוטו",
+          region: "alps",
+          hotelId: "h-buena",
+          transport: "car",
+          drahimRef: "דרכים יום 5",
+          notes: "הליכה של כ־30 דקות בשביל יער יפהפה עד לבריכות של קופי השלג (נעליים נוחות!). בערב ארוחה נעימה במרכז מצומוטו.",
+          expanded: false,
+          activities: [
+            act("נסיעה נופית צפונה דרך עמקי נגאנו וכפרי המטעים", "nature", false, false),
+            act("חוות הוואסאבי הגדולה Daio Wasabi Farm – פלגי מים צלולים וטעימות מקומיות", "nature", false, false),
+            act("ביקור בפארק הקופים Jigokudani – קופי המקוק היפני מתרחצים במעיינות החמים", "nature", false, false),
+            act("הגעה לעיר מצומוטו וארוחת ערב מקומית (סובה/גיוזה מקומית)", "food", false, false)
+          ]
+        },
+        {
+          id: "d6",
+          title: "טירת מצומוטו ← חציית האלפים היפניים ← טקיאמה",
+          region: "alps",
+          hotelId: "h-associa",
+          transport: "car",
+          drahimRef: "דרכים יום 6",
+          notes: "בתחילת אפריל טירת העורב במצומוטו מוקפת לרוב בפריחת דובדבן מרהיבה. בערב בטקיאמה: אונסן וארוחת קייסקי חגיגית עם בשר הידה (Hida Beef).",
+          expanded: false,
+          activities: [
+            act("מוזיאון האמנות של מצומוטו (תצוגת הקבע של האמנית יאיוי קוסאמה)", "culture", false, false),
+            act("ביקור בטירת מצומוטו המקורית (״טירת העורב״) וגניה", "culture", false, false),
+            act("נסיעה מרהיבה בלב האלפים היפניים אל העיירה ההיסטורית טקיאמה", "nature", false, false),
+            act("סמטאות Sanmachi Suji מתקופת אדו, טעימות סאקה ומוזיאון המרכבות (Yatai Kaikan)", "culture", false, false),
+            act("רחצה באונסן וארוחת קייסקי מסורתית בדגש בשר הידה (Hida Wagyu)", "food", false, false)
+          ]
+        },
+        {
+          id: "d7",
+          title: "שוק האיכרים בטקיאמה ← הכפר שירקאווה-גו ← הגעה לקאנזאווה",
+          region: "kanazawa",
+          hotelId: "h-kanazawa",
+          transport: "car",
+          drahimRef: "דרכים יום 7 (חלק א׳)",
+          notes: "יתרון הרכב: יציאה גמישה מטקיאמה, חניה נוחה בשירקאווה-גו והגעה רגועה לקאנזאווה עם ערב פנוי ברובע הגיישות. (החזרת הרכב בערב או בבוקר יום 8 בקאנזאווה).",
+          expanded: false,
+          activities: [
+            act("שיטוט בשוק האיכרים המסורתי של טקיאמה (Miyagawa Morning Market)", "food", false, false),
+            act("נסיעה לכפר שירקאווה-גו (Shirakawa-go) – אתר אונסק״ו עם בתי הגאשו-זוקורי מקש", "culture", false, false),
+            act("נקודת התצפית של שירקאווה-גו ושיטוט בין חוות העץ העתיקות", "nature", false, false),
+            act("המשך נסיעה לקאנזאווה והחזרת הרכב השכור ליד התחנה", "logistics", false, false),
+            act("טיול ערב וארוחת ערב ברובע הגיישות ההיסטורי Higashi Chaya", "culture", false, false)
+          ]
+        },
+        {
+          id: "d8",
+          title: "יום מלא בקאנזאווה: שוק אומיצ׳ו, גן קנרוקואן ורובע הסמוראים",
+          region: "kanazawa",
+          hotelId: "h-kanazawa",
+          transport: "metro",
+          drahimRef: "הרחבה מומלצת ליום 7 של דרכים",
+          notes: "אחד משדרוגי הקצב הכי מוצלחים מול התכנית הדחוסה של 13 לילות: מאפשר לחוות את קאנזאווה בלי למהר – באמצע אפריל גן קנרוקואן הוא מהמקומות היפים ביפן לפריחת דובדבן!",
+          expanded: false,
+          activities: [
+            act("שוק האוכל ההיסטורי Omicho Market – דגים טריים וקערת קייסנדון לארוחת בוקר-צהריים", "food", false, false),
+            act("גן קנרוקואן (Kenrokuen) – אחד משלושת הגנים היפים ביותר ביפן + פארק טירת קאנזאווה", "nature", false, false),
+            act("רובע הסמוראים נגמאצ׳י (Nagamachi) וביקור בבית הסמוראים ההיסטורי נומורה", "culture", false, false),
+            act("אופציונלי: מוזיאון המאה ה־21 לאמנות עכשווית או סדנת עיטור בעלי זהב", "culture", true, false)
+          ]
+        },
+        {
+          id: "d9",
+          title: "קאנזאווה ← קיוטו: שביל הפילוסופים, מקדש הייאן ופונטוצ׳ו",
+          region: "kyoto",
+          hotelId: "h-miyako",
+          transport: "shinkansen",
+          drahimRef: "דרכים יום 8",
+          notes: "נסיעת רכבת נוחה (Hokuriku Shinkansen מקאנזאווה לטסורוגה + Thunderbird לקיוטו, כ־2:15 ש׳). מלון Miyako נמצא ממש בצד הדרומי של תחנת קיוטו.",
+          expanded: false,
+          activities: [
+            act("נסיעה ברכבת מהירה מקאנזאווה לקיוטו, צ׳ק-אין והפקדת מזוודות במלון", "logistics", false, false),
+            act("הליכה רגועה לאורך תעלת ״שביל הפילוסופים״ (Philosopher's Path)", "nature", false, false),
+            act("ביקור במקדש הייאן (Heian Shrine) ובגן עצי הדובדבן הבוכים המרהיב שלו", "culture", false, false),
+            act("שיטוט ערב וארוחת ערב בסמטת המסעדות פונטוצ׳ו (Pontocho) לאורך הנהר", "food", false, false)
+          ]
+        },
+        {
+          id: "d10",
+          title: "קיוטו: פביליון הזהב, גן הזן ריואנג׳י, אראשיאמה ושוק נישיקי",
+          region: "kyoto",
+          hotelId: "h-miyako",
+          transport: "metro",
+          drahimRef: "דרכים יום 9 + אראשיאמה",
+          notes: "סדר גאוגרפי יעיל במערב קיוטו: פביליון הזהב מוקדם בבוקר, משם ריואנג׳י ומיד ירידה לאראשיאמה וליער הבמבוק, וחזרה למרכז לשוק נישיקי לפני הסגירה (~17:30).",
+          expanded: false,
+          activities: [
+            act("מקדש קינקאקוג׳י (Kinkaku-ji) – פביליון הזהב המשתקף באגם", "culture", false, false),
+            act("מקדש ריואנג׳י (Ryoan-ji) – גן האבנים והזן המפורסם בעולם", "culture", false, false),
+            act("אראשיאמה: מקדש טנריו-ג׳י, יער הבמבוק המפורסם וגשר טוגטסו-קיו", "nature", false, false),
+            act("טעימות ושיטוט בשוק נישיקי (Nishiki Market) – ״המטבח של קיוטו״", "food", false, false)
+          ]
+        },
+        {
+          id: "d11",
+          title: "קיוטו הקלאסית: פושימי אינארי, קיומיזו-דרה, ניג׳ו, סאקה ומאיקו",
+          region: "kyoto",
+          hotelId: "h-miyako",
+          transport: "metro",
+          drahimRef: "דרכים יום 10 + אינארי וקיומיזו-דרה",
+          notes: "גולת הכותרת של דרכים בקיוטו: ארוחת קייסקי מסורתית בליווי מאיקו (מתלמדת גיישה). מומלץ להזמין חודשים מראש! כדאי להגיע לפושימי אינארי מוקדם בבוקר לפני העומס.",
+          expanded: false,
+          activities: [
+            act("בוקר מוקדם במקדש פושימי אינארי (Fushimi Inari) – אלפי שערי הטורי האדומים", "culture", false, false),
+            act("ביקור במקדש קיומיזו-דרה וירידה דרך הסמטאות העתיקות נינזאקה וסננזאקה", "culture", false, false),
+            act("טירת ניג׳ו (Nijo Castle) – ארמון השוגון עם ״רצפת הזמיר״ והגנים", "culture", false, false),
+            act("ביקור וטעימות במבשלת סאקה מקומית ברובע פושימי", "food", false, false),
+            act("סיור ערב ברובע גיון + ארוחת קייסקי מסורתית עם הופעת מאיקו", "food", false, false)
+          ]
+        },
+        {
+          id: "d12",
+          title: "טיול יום לנארה (בודהה הענק והאיילים) + ערב קולינרי באוסקה (אופציונלי)",
+          region: "kyoto",
+          hotelId: "h-miyako",
+          transport: "train",
+          drahimRef: "דרכים יום 11 (מורחב)",
+          notes: "בזכות הלילה הנוסף בקיוטו, לא צריך לטלטל מזוודות לנארה. לוגיסטיקה חשובה הערב: להכין את המזוודות הגדולות לשליחה מחר בבוקר ישירות למלון בטוקיו (ליום 15)!",
+          expanded: false,
+          activities: [
+            act("נסיעת רכבת קלה מקיוטו לנארה (~45 דק׳)", "logistics", false, false),
+            act("פארק נארה (איילים משוטטים חופשי) ומקדש טודאיג׳י עם פסל הבודהה הענק", "culture", false, false),
+            act("טיול בשבילי הפנסים של מקדש קאסוגה טאישה ורובע נאראמצ׳י", "culture", false, false),
+            act("אופציונלי אחה״צ/ערב: גיחה ברכבת לאוסקה – גני טירת אוסקה ואוכל רחוב בתעלת דוטונבורי", "food", true, false),
+            act("אריזת תיק קל ל־2 לילות באוקיאמה/הירושימה ושליחת המזוודות הגדולות לטוקיו בבוקר", "logistics", false, false)
+          ]
+        },
+        {
+          id: "d13",
+          title: "קיוטו ← כפר הקדרים ביזן ← גן קוראקואן באוקיאמה",
+          region: "west",
+          hotelId: "h-okayama",
+          transport: "shinkansen",
+          drahimRef: "דרכים יום 11 (חלק ב׳)",
+          notes: "שולחים הבוקר את המזוודות הגדולות מקיוטו לטוקיו ונוסעים קלים בשינקנסן לאוקיאמה (~שעה). חובבי קרמיקה ייהנו במיוחד מהתנורים העתיקים בכפר אימבה (Bizen).",
+          expanded: false,
+          activities: [
+            act("שליחת מזוודות מקיוטו לטוקיו + נסיעה בשינקנסן מקיוטו לאוקיאמה", "logistics", false, false),
+            act("ביקור בכפר הקדרים אימבה (Imbe / Bizen) – כלי חרס מסורתיים ללא זיגוג", "culture", false, false),
+            act("גן קוראקואן (Korakuen) באוקיאמה – משלושת הגנים היפים ביפן – ומבט לטירה השחורה", "nature", false, false),
+            act("ארוחת ערב מסורתית בסגנון שאבו-שאבו (Shabu-Shabu)", "food", false, false)
+          ]
+        },
+        {
+          id: "d14",
+          title: "מדיטציית זן וטקס תה ← תעלות קוראשיקי ← האי מיאג׳ימה והירושימה",
+          region: "west",
+          hotelId: "h-rihga",
+          transport: "train",
+          drahimRef: "דרכים יום 12",
+          notes: "הליכה קסומה בקוראשיקי בבוקר, משם 40 דק׳ בשינקנסן להירושימה, הפלגה קצרה למיאג׳ימה וחזרה לאוקונומיאקי חם.",
+          expanded: false,
+          activities: [
+            act("התנסות במדיטציית זן ובטקס תה יפני מסורתי (בהזמנה מראש)", "culture", false, false),
+            act("שיטוט ברובע התעלות ההיסטורי של קוראשיקי (Kurashiki Bikan Quarter)", "culture", false, false),
+            act("שינקנסן להירושימה והפלגה במעבורת לאי הקדוש מיאג׳ימה (Miyajima)", "nature", false, false),
+            act("מקדש איצוקושימה (Itsukushima-Jinja) ושער הטורי ״הצף״ במים", "culture", false, false),
+            act("ארוחת ערב בהירושימה: אוקונומיאקי מסורתי בסגנון הירושימה (Okonomimura)", "food", false, false)
+          ]
+        },
+        {
+          id: "d15",
+          title: "פארק השלום בהירושימה ← שינקנסן לטוקיו ← ערב בגינזה",
+          region: "tokyo",
+          hotelId: "h-lavista",
+          transport: "shinkansen",
+          drahimRef: "דרכים יום 13",
+          notes: "נסיעה בשינקנסן (כ־4 שעות) מהירושימה לטוקיו – חוויה מדהימה בפני עצמה (מומלץ לקנות קופסת בנטו Ekiben לדרך). המזוודות ששלחתם מקיוטו כבר ימתינו במלון.",
+          expanded: false,
+          activities: [
+            act("ביקור מרגש בפארק השלום, כיפת הפצצה (A-Bomb Dome) ומוזיאון השלום בהירושימה", "culture", false, false),
+            act("נסיעה ברכבת ה״בולט״ שינקנסן מהירושימה לטוקיו + בנטו בדרך", "logistics", false, false),
+            act("קבלת חדרים ומזוודות בטוקיו והתארגנות", "logistics", false, false),
+            act("שיטוט ערב בגינזה (Ginza): Uniqlo 12 קומות, חנות הכתיבה Ito-ya ו־MUJI", "culture", false, false),
+            act("ארוחת ערב חגיגית בגינזה (המלצות אקסל: Ginza Steak Honten או Hokuto Sukiyaki)", "food", false, false)
+          ]
+        },
+        {
+          id: "d16",
+          title: "מזרח טוקיו: שוק צוקיג׳י, אסאקוסה, קאפאבשי, פארק אואנו והמוזיאון הלאומי",
+          region: "tokyo",
+          hotelId: "h-lavista",
+          transport: "metro",
+          drahimRef: "דרכים יום 14",
+          notes: "יום סיום גדוש באותנטיות: אוכל בבוקר בצוקיג׳י, מקדש עתיק ומתוקים באסאקוסה, כלי מטבח בקאפאבשי ואמנות במוזיאון הלאומי באואנו.",
+          expanded: false,
+          activities: [
+            act("בוקר מוקדם בשוק החיצוני של צוקיג׳י (Tsukiji Outer Market) – סושי טרי, אוניגירי וטעימות", "food", false, false),
+            act("רובע אסאקוסה: שער הקמינארימון, רחוב נקמיסה ומקדש סנסו-ג׳י העתיק", "culture", false, false),
+            act("רחוב כלי המטבח והסכינים היפניים קאפאבשי (Kappabashi Kitchen Street)", "culture", false, false),
+            act("המוזיאון הלאומי של טוקיו בפארק אואנו (מעל 87,000 מוצגי תרבות וסמוראים) ושוק אומייקו", "culture", false, false),
+            act("ארוחת פרידה מיפן (וואגיו / סושי / סמטת Hoppy Dori)", "food", false, false)
+          ]
+        },
+        {
+          id: "d17",
+          title: "בוקר אחרון בטוקיו וטיסה חזרה לישראל (15:00)",
+          region: "flight",
+          hotelId: null,
+          transport: "flight",
+          drahimRef: "טיסת חזור 15:00",
+          notes: "יציאה מהמלון לשדה התעופה בסביבות 11:00–11:30 (נריטה אקספרס / סקייליינר / מונית גדולה ל־4 נוסעים). לוודא שכל הקניות פטורות המכס והדרכונים בהישג יד.",
+          expanded: false,
+          activities: [
+            act("ארוחת בוקר נינוחה, אריזת מזוודות סופית וצ׳ק-אאוט", "logistics", false, false),
+            act("יציאה לשדה התעופה סביב 11:00–11:30 (כ־3.5 שעות לפני ההמראה)", "logistics", false, false),
+            act("המראה מטוקיו חזרה לישראל בשעה 15:00", "logistics", false, false)
+          ]
+        }
+      ];
+    }
+
+    function createDefaultChecklist() {
+      return [
+        { id: "c1", text: "דרכון בתוקף חצי שנה לפחות מיום הכניסה + 4 עמודים ריקים", done: false },
+        { id: "c2", text: "הנפקת רישיון נהיגה בינלאומי אמנת ז׳נבה 1949 (חובה לנהיגה ביפן!)", done: false },
+        { id: "c3", text: "הזמנת מיניוואן 7–8 מושבים לאלפים (Odawara ← Kanazawa) + כרטיס ETC", done: false },
+        { id: "c4", text: "הזמנת מלונות עם ביטול חינם (עומס שיא בעונת הסאקורה באפריל!)", done: false },
+        { id: "c5", text: "שריון מראש: ארוחת מאיקו קייסקי בקיוטו + סדנת זן וטקס תה", done: false },
+        { id: "c6", text: "הזמנת כרטיסים מראש (אם רוצים): teamLab Planets / Shibuya Sky", done: false },
+        { id: "c7", text: "רכישת ביטוח נסיעות מורחב + eSIM יפן לכל אחד מ־4 הטלפונים", done: false },
+        { id: "c8", text: "מתאמי חשמל Type A/B (100V) + סוללות ניידות בתיק היד בלבד (לא במזוודה)", done: false },
+        { id: "c9", text: "מזומן ביין יפני / דולרים חדשים + טעינת כרטיס Suica באפל פיי / שדה התעופה", done: false },
+        { id: "c10", text: "נסיעה עם מזוודה + תיק יד/טרולי קטן לכל נוסע (נוח לשליחת מזוודות ומיניוואן)", done: false }
+      ];
+    }
+
+    function createDefaultState() {
+      return {
+        settings: {
+          departIsraelDate: "2027-04-03",
+          departManual: false,
+          arrivalDate: "2027-04-04",
+          arrivalTime: "17:00",
+          returnTime: "15:00",
+          alpsMode: "car"
+        },
+        hotels: createDefaultHotels(),
+        days: createDefaultDays(),
+        stayMeta: {},
+        checklist: createDefaultChecklist(),
+        ui: {
+          activeTab: "days",
+          regionFilter: "all",
+          search: ""
+        }
+      };
+    }
+
+    var state = loadState();
+    var dragSourceIdx = null;
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        var parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.hotels)) {
+          return createDefaultState();
+        }
+        var def = createDefaultState();
+        parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
+        parsed.stayMeta = parsed.stayMeta || {};
+        parsed.checklist = Array.isArray(parsed.checklist) ? parsed.checklist : def.checklist;
+        parsed.ui = Object.assign({}, def.ui, parsed.ui || {});
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        var badge = document.getElementById("saveBadge");
+        if (badge) {
+          var now = new Date();
+          badge.textContent = "נשמר " + pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+        }
+      } catch (e) {}
+    }
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function parseIsoDate(iso) {
+      var parts = (iso || "2027-04-04").split("-");
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    }
+
+    function addDaysIso(iso, offset) {
+      var d = parseIsoDate(iso);
+      d.setDate(d.getDate() + offset);
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    function formatDisplayDate(iso) {
+      var d = parseIsoDate(iso);
+      return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + "/" + d.getFullYear();
+    }
+
+    function getHebrewWeekday(iso) {
+      var d = parseIsoDate(iso);
+      return HEBREW_DAYS[d.getDay()];
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getRegionObj(regionId) {
+      for (var i = 0; i < REGIONS.length; i++) {
+        if (REGIONS[i].id === regionId) return REGIONS[i];
+      }
+      return REGIONS[0];
+    }
+
+    function getHotelById(hotelId) {
+      if (!hotelId) return null;
+      for (var i = 0; i < state.hotels.length; i++) {
+        if (state.hotels[i].id === hotelId) return state.hotels[i];
+      }
+      return null;
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(function() { el.classList.add("hidden"); }, 2600);
+    }
+
+    function computeStays() {
+      var stays = [];
+      for (var i = 0; i < state.days.length; i++) {
+        var day = state.days[i];
+        if (!day.hotelId) continue;
+        var dateIso = addDaysIso(state.settings.arrivalDate, i);
+        var last = stays.length ? stays[stays.length - 1] : null;
+        if (last && last.hotelId === day.hotelId && last.endIdx === i - 1) {
+          last.endIdx = i;
+          last.nights += 1;
+          last.dayIds.push(day.id);
+          last.checkOutIso = addDaysIso(dateIso, 1);
+        } else {
+          stays.push({
+            stayIndex: stays.length + 1,
+            key: day.hotelId + "__" + i,
+            hotelId: day.hotelId,
+            region: day.region,
+            startIdx: i,
+            endIdx: i,
+            nights: 1,
+            dayIds: [day.id],
+            checkInIso: dateIso,
+            checkOutIso: addDaysIso(dateIso, 1)
+          });
+        }
+      }
+      return stays;
+    }
+
+    function computeRegionSegments() {
+      var segs = [];
+      for (var i = 0; i < state.days.length; i++) {
+        var day = state.days[i];
+        var last = segs.length ? segs[segs.length - 1] : null;
+        if (last && last.region === day.region) {
+          last.days += 1;
+          if (day.hotelId) last.nights += 1;
+        } else {
+          segs.push({
+            region: day.region,
+            days: 1,
+            nights: day.hotelId ? 1 : 0,
+            firstIdx: i
+          });
+        }
+      }
+      return segs;
+    }
+
+    function renderAll() {
+      renderHeaderControls();
+      renderStatsAndRibbon();
+      renderTabs();
+      if (state.ui.activeTab === "days") renderDaysTab();
+      if (state.ui.activeTab === "hotels") renderHotelsTab();
+      if (state.ui.activeTab === "transport") renderTransportTab();
+      if (state.ui.activeTab === "prep") renderPrepTab();
+    }
+
+    function renderHeaderControls() {
+      var departEl = document.getElementById("departIsraelDate");
+      var arrEl = document.getElementById("arrivalDate");
+      var arrTimeEl = document.getElementById("arrivalTime");
+      var retReadEl = document.getElementById("returnDateReadonly");
+      var retTimeEl = document.getElementById("returnTime");
+
+      departEl.value = state.settings.departIsraelDate;
+      arrEl.value = state.settings.arrivalDate;
+      arrTimeEl.value = state.settings.arrivalTime;
+
+      var returnIso = addDaysIso(state.settings.arrivalDate, Math.max(0, state.days.length - 1));
+      retReadEl.value = formatDisplayDate(returnIso);
+      retTimeEl.value = state.settings.returnTime;
+
+      document.getElementById("departIsraelText").textContent =
+        "יום " + getHebrewWeekday(state.settings.departIsraelDate) + ", " + formatDisplayDate(state.settings.departIsraelDate);
+      document.getElementById("arrivalText").textContent =
+        "יום " + getHebrewWeekday(state.settings.arrivalDate) + ", " + formatDisplayDate(state.settings.arrivalDate) + " • " + state.settings.arrivalTime;
+      document.getElementById("returnText").textContent =
+        "יום " + getHebrewWeekday(returnIso) + ", " + formatDisplayDate(returnIso) + " • " + state.settings.returnTime;
+
+      var carBtn = document.getElementById("modeCarBtn");
+      var trBtn = document.getElementById("modeTransitBtn");
+      var hint = document.getElementById("alpsModeHint");
+
+      if (state.settings.alpsMode === "car") {
+        carBtn.className = "px-2 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer text-center";
+        trBtn.className = "px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer text-center";
+        hint.textContent = "מומלץ ל־2 זוגות: מיניוואן מאוֹדווארה עד קאנזאווה (4 ימים)";
+      } else {
+        trBtn.className = "px-2 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer text-center";
+        carBtn.className = "px-2 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer text-center";
+        hint.textContent = "רכבות + אוטובוס Nohi Bus (דורש הזמנת מקומות ושליחת מזוודות)";
+      }
+    }
+
+    function renderStatsAndRibbon() {
+      var totalDays = state.days.length;
+      var totalNights = 0;
+      var carDays = 0;
+      var railDays = 0;
+      for (var i = 0; i < state.days.length; i++) {
+        if (state.days[i].hotelId) totalNights++;
+        if (state.days[i].transport === "car" && state.settings.alpsMode === "car") carDays++;
+        if (state.days[i].transport === "shinkansen" || state.days[i].transport === "train") railDays++;
+      }
+      var stays = computeStays();
+      var returnIso = addDaysIso(state.settings.arrivalDate, Math.max(0, totalDays - 1));
+
+      var stats = [
+        { label: "ימים ביפן", value: totalDays + " ימים", sub: "ללא יום הטיסה הלוך" },
+        { label: "לילות במלונות", value: totalNights + " לילות", sub: "בסיס דרכים (13 ל׳) + 3 ל׳" },
+        { label: "מעברי מלון", value: Math.max(0, stays.length - 1) + " מעברים", sub: stays.length + " שהיות רצופות" },
+        { label: state.settings.alpsMode === "car" ? "ימי רכב באלפים" : "ימי אוטובוס אלפיני", value: carDays + " ימים", sub: "אודווארה ← קאנזאווה" },
+        { label: "רכבות בינעירוניות", value: railDays + " ימים", sub: "שינקנסן ואקספרס" },
+        { label: "חזרה מטוקיו", value: formatDisplayDate(returnIso), sub: "שעה " + state.settings.returnTime }
+      ];
+
+      var statsHtml = "";
+      for (var s = 0; s < stats.length; s++) {
+        statsHtml +=
+          '<div class="bg-[var(--content)] border border-[var(--border)] rounded-xl px-3 py-2">' +
+            '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(stats[s].label) + '</div>' +
+            '<div class="text-sm sm:text-base font-bold text-[var(--foreground)] mt-0.5">' + escapeHtml(stats[s].value) + '</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] truncate">' + escapeHtml(stats[s].sub) + '</div>' +
+          '</div>';
+      }
+      document.getElementById("statsBar").innerHTML = statsHtml;
+
+      var segs = computeRegionSegments();
+      var ribbonHtml = "";
+      for (var r = 0; r < segs.length; r++) {
+        var seg = segs[r];
+        var reg = getRegionObj(seg.region);
+        var active = state.ui.regionFilter === seg.region;
+        ribbonHtml +=
+          '<button type="button" data-ribbon-region="' + escapeHtml(seg.region) + '" ' +
+          'class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ' +
+          (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:opacity-90') + '">' +
+            '<span class="w-2 h-2 rounded-full inline-block" style="background:' + reg.color + '"></span>' +
+            '<span>' + escapeHtml(reg.name) + '</span>' +
+            '<span class="opacity-75">(' + (seg.nights > 0 ? seg.nights + ' ל׳' : seg.days + ' י׳') + ')</span>' +
+          '</button>';
+        if (r < segs.length - 1) {
+          ribbonHtml += '<span class="text-xs text-[var(--muted-foreground)] shrink-0">←</span>';
+        }
+      }
+      document.getElementById("routeRibbon").innerHTML = ribbonHtml;
+
+      var clearBtn = document.getElementById("btnClearRegionFilter");
+      if (state.ui.regionFilter !== "all") clearBtn.classList.remove("hidden");
+      else clearBtn.classList.add("hidden");
+    }
+
+    function renderTabs() {
+      var panels = ["days", "hotels", "transport", "prep"];
+      for (var i = 0; i < panels.length; i++) {
+        var el = document.getElementById("panel-" + panels[i]);
+        if (panels[i] === state.ui.activeTab) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      }
+      var btns = document.querySelectorAll(".tab-btn");
+      for (var b = 0; b < btns.length; b++) {
+        var isAct = btns[b].getAttribute("data-tab") === state.ui.activeTab;
+        btns[b].className = "tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition whitespace-nowrap cursor-pointer " +
+          (isAct
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--content)]");
+      }
+    }
+
+    function renderDaysTab() {
+      var filterHtml = '<button type="button" data-filter-region="all" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ' +
+        (state.ui.regionFilter === "all" ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]') + '">הכל (' + state.days.length + ')</button>';
+      for (var i = 0; i < REGIONS.length; i++) {
+        var reg = REGIONS[i];
+        var cnt = state.days.filter(function(d) { return d.region === reg.id; }).length;
+        if (!cnt) continue;
+        var actF = state.ui.regionFilter === reg.id;
+        filterHtml += '<button type="button" data-filter-region="' + reg.id + '" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ' +
+          (actF ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]') + '">' +
+          escapeHtml(reg.name) + ' (' + cnt + ')</button>';
+      }
+      document.getElementById("regionFilterBar").innerHTML = filterHtml;
+
+      var searchEl = document.getElementById("daySearch");
+      if (searchEl.value !== state.ui.search) searchEl.value = state.ui.search;
+      var q = (state.ui.search || "").trim().toLowerCase();
+
+      var html = "";
+      var visibleCount = 0;
+
+      for (var idx = 0; idx < state.days.length; idx++) {
+        var day = state.days[idx];
+        var dateIso = addDaysIso(state.settings.arrivalDate, idx);
+        var hotel = getHotelById(day.hotelId);
+        var regObj = getRegionObj(day.region);
+
+        if (state.ui.regionFilter !== "all" && day.region !== state.ui.regionFilter) continue;
+        if (q) {
+          var hay = (day.title + " " + day.notes + " " + regObj.name + " " + (hotel ? hotel.name : "") + " " +
+            day.activities.map(function(a) { return a.text; }).join(" ")).toLowerCase();
+          if (hay.indexOf(q) === -1) continue;
+        }
+        visibleCount++;
+
+        var effectiveTransport = (day.transport === "car" && state.settings.alpsMode === "transit")
+          ? { label: "אוטובוס / רכבת אלפינית", icon: "🚌" }
+          : (TRANSIT_MODES[day.transport] || TRANSIT_MODES.metro);
+
+        var doneActs = day.activities.filter(function(a) { return a.done; }).length;
+
+        var hotelSelectOpts = '<option value="">ללא לינה (יום טיסה / יציאה)</option>';
+        for (var h = 0; h < state.hotels.length; h++) {
+          var ht = state.hotels[h];
+          hotelSelectOpts += '<option value="' + escapeHtml(ht.id) + '"' + (day.hotelId === ht.id ? ' selected' : '') + '>' + escapeHtml(ht.name) + '</option>';
+        }
+
+        var regionSelectOpts = "";
+        for (var r = 0; r < REGIONS.length; r++) {
+          regionSelectOpts += '<option value="' + REGIONS[r].id + '"' + (day.region === REGIONS[r].id ? ' selected' : '') + '>' + escapeHtml(REGIONS[r].name) + '</option>';
+        }
+
+        var transportSelectOpts = "";
+        for (var tk in TRANSIT_MODES) {
+          if (Object.prototype.hasOwnProperty.call(TRANSIT_MODES, tk)) {
+            transportSelectOpts += '<option value="' + tk + '"' + (day.transport === tk ? ' selected' : '') + '>' + TRANSIT_MODES[tk].icon + ' ' + escapeHtml(TRANSIT_MODES[tk].label) + '</option>';
+          }
+        }
+
+        var actsHtml = "";
+        for (var a = 0; a < day.activities.length; a++) {
+          var actItem = day.activities[a];
+          var cat = CATEGORIES[actItem.category] || CATEGORIES.culture;
+
+          var moveDayOpts = '<option value="">העבר ליום...</option>';
+          for (var md = 0; md < state.days.length; md++) {
+            if (md === idx) continue;
+            var mdDate = formatDisplayDate(addDaysIso(state.settings.arrivalDate, md));
+            moveDayOpts += '<option value="' + md + '">יום ' + (md + 1) + ' (' + mdDate.slice(0, 5) + ')</option>';
+          }
+
+          actsHtml +=
+            '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+              '<div class="flex items-start gap-2.5 flex-1 min-w-0">' +
+                '<input type="checkbox" data-act-toggle="' + day.id + '::' + actItem.id + '" ' + (actItem.done ? 'checked' : '') + ' class="mt-1 accent-[var(--primary)] cursor-pointer shrink-0" />' +
+                '<span class="text-sm shrink-0 mt-0.5" title="' + escapeHtml(cat.label) + '">' + cat.icon + '</span>' +
+                '<div class="flex-1 min-w-0 space-y-1">' +
+                  '<input type="text" data-act-text="' + day.id + '::' + actItem.id + '" value="' + escapeHtml(actItem.text) + '" ' +
+                  'class="w-full bg-transparent text-xs sm:text-sm font-medium focus:bg-[var(--card)] focus:px-2 py-0.5 rounded border border-transparent focus:border-[var(--border)] ' + (actItem.done ? 'line-through opacity-60' : '') + '" />' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<select data-act-cat="' + day.id + '::' + actItem.id + '" class="bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs">' +
+                      renderCatOptions(actItem.category) +
+                    '</select>' +
+                    '<button type="button" data-act-opt="' + day.id + '::' + actItem.id + '" class="px-2 py-0.5 rounded text-xs border cursor-pointer ' +
+                      (actItem.optional ? 'border-[var(--warning)] text-[var(--warning)] bg-[var(--card)]' : 'border-[var(--border)] text-[var(--muted-foreground)] bg-[var(--card)]') + '">' +
+                      (actItem.optional ? 'אופציונלי' : 'בתכנית') +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 self-end sm:self-center no-print shrink-0">' +
+                '<select data-act-move="' + day.id + '::' + actItem.id + '" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1 text-xs">' +
+                  moveDayOpts +
+                '</select>' +
+                '<button type="button" data-act-del="' + day.id + '::' + actItem.id + '" title="מחק פעילות" class="px-2 py-1 rounded-lg text-xs text-[var(--error)] hover:bg-[var(--card)] border border-[var(--border)] cursor-pointer">✕</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        html +=
+          '<article draggable="true" data-day-idx="' + idx + '" data-day-id="' + day.id + '" ' +
+          'class="day-card bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden transition">' +
+            '<div class="p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[var(--card)]">' +
+              '<div class="flex items-start gap-3 min-w-0 flex-1">' +
+                '<div class="shrink-0 flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-[var(--content)] border border-[var(--border)] text-center">' +
+                  '<span class="text-xs font-bold text-[var(--primary)]">יום ' + (idx + 1) + '</span>' +
+                  '<span class="text-xs font-semibold">' + formatDisplayDate(dateIso).slice(0, 5) + '</span>' +
+                  '<span class="text-xs text-[var(--muted-foreground)]">' + getHebrewWeekday(dateIso) + '</span>' +
+                '</div>' +
+                '<div class="min-w-0 flex-1 space-y-1.5">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)]">' +
+                      '<span class="w-2 h-2 rounded-full" style="background:' + regObj.color + '"></span>' +
+                      escapeHtml(regObj.name) +
+                    '</span>' +
+                    '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--border)]">' +
+                      effectiveTransport.icon + ' ' + escapeHtml(effectiveTransport.label) +
+                    '</span>' +
+                    (day.drahimRef ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)]">' + escapeHtml(day.drahimRef) + '</span>' : '') +
+                    '<span class="text-xs text-[var(--muted-foreground)]">' + doneActs + '/' + day.activities.length + ' פעילויות</span>' +
+                  '</div>' +
+                  '<input type="text" data-day-title="' + day.id + '" value="' + escapeHtml(day.title) + '" ' +
+                  'class="w-full bg-transparent text-sm sm:text-base font-bold text-[var(--foreground)] focus:bg-[var(--content)] focus:px-2 py-0.5 rounded border border-transparent focus:border-[var(--border)]" />' +
+                  '<div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center gap-2">' +
+                    '<span>🏨 ' + (hotel ? '<strong>' + escapeHtml(hotel.name) + '</strong>' : 'ללא לינה (טיסת חזור)') + '</span>' +
+                    (hotel && hotel.url ? '<a href="' + escapeHtml(hotel.url) + '" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">אתר המלון ↗</a>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center gap-1.5 no-print shrink-0">' +
+                '<span class="cursor-grab px-2 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]" title="גרור לשינוי סדר הימים">⋮⋮</span>' +
+                '<button type="button" data-day-up="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + ' title="הזז יום למעלה" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] disabled:opacity-35 cursor-pointer">▲</button>' +
+                '<button type="button" data-day-down="' + idx + '" ' + (idx === state.days.length - 1 ? 'disabled' : '') + ' title="הזז יום למטה" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] disabled:opacity-35 cursor-pointer">▼</button>' +
+                '<button type="button" data-day-insert="' + idx + '" title="הוסף יום חדש אחרי יום זה" class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] border border-[var(--border)] cursor-pointer">+ יום</button>' +
+                '<button type="button" data-day-del="' + idx + '" title="מחק יום" class="px-2.5 py-1.5 rounded-lg text-xs text-[var(--error)] bg-[var(--content)] border border-[var(--border)] cursor-pointer">🗑️</button>' +
+                '<button type="button" data-day-toggle="' + day.id + '" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] cursor-pointer">' +
+                  (day.expanded ? 'סגור ▲' : 'פתח וערוך ▼') +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="day-body border-t border-[var(--card-border)] p-3.5 sm:p-4 space-y-3 bg-[var(--background)] ' + (day.expanded ? '' : 'hidden') + '">' +
+              '<div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 no-print">' +
+                '<div>' +
+                  '<label class="block text-xs text-[var(--muted-foreground)] mb-1">מלון ללילה זה</label>' +
+                  '<select data-day-hotel="' + day.id + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">' + hotelSelectOpts + '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs text-[var(--muted-foreground)] mb-1">אזור במסלול</label>' +
+                  '<select data-day-region="' + day.id + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">' + regionSelectOpts + '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs text-[var(--muted-foreground)] mb-1">אופן התניידות עיקרי</label>' +
+                  '<select data-day-transport="' + day.id + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">' + transportSelectOpts + '</select>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="space-y-2">' +
+                '<div class="text-xs font-semibold text-[var(--muted-foreground)]">פעילויות ותחנות ביום (ניתן לערוך, לסמן או להעביר ליום אחר):</div>' +
+                actsHtml +
+                '<form data-add-act-form="' + day.id + '" class="flex flex-col sm:flex-row gap-2 pt-1 no-print">' +
+                  '<select name="cat" class="bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">' +
+                    renderCatOptions("culture") +
+                  '</select>' +
+                  '<input name="text" type="text" required placeholder="הוסף פעילות / מקדש / מסעדה ליום זה..." class="flex-1 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-xs" />' +
+                  '<button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">+ הוסף פעילות</button>' +
+                '</form>' +
+              '</div>' +
+
+              '<div class="space-y-1">' +
+                '<label class="block text-xs font-semibold text-[var(--muted-foreground)]">💡 טיפ תכנון / הערות ליום:</label>' +
+                '<textarea data-day-notes="' + day.id + '" rows="2" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs">' + escapeHtml(day.notes) + '</textarea>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+      }
+
+      if (!visibleCount) {
+        html = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">לא נמצאו ימים התואמים לסינון הנוכחי.</div>';
+      }
+
+      document.getElementById("daysList").innerHTML = html;
+      attachDragAndDrop();
+    }
+
+    function renderCatOptions(selected) {
+      var out = "";
+      for (var k in CATEGORIES) {
+        if (Object.prototype.hasOwnProperty.call(CATEGORIES, k)) {
+          out += '<option value="' + k + '"' + (k === selected ? ' selected' : '') + '>' + CATEGORIES[k].icon + ' ' + escapeHtml(CATEGORIES[k].label) + '</option>';
+        }
+      }
+      return out;
+    }
+
+    function renderHotelsTab() {
+      var stays = computeStays();
+      var totalNights = 0;
+      var totalRoomCost = 0;
+      var bookedCount = 0;
+
+      for (var i = 0; i < stays.length; i++) {
+        var st = stays[i];
+        var ht = getHotelById(st.hotelId);
+        var meta = state.stayMeta[st.key] || { status: "טרם הוזמן", pricePerNight: ht ? (ht.pricePerNight || 0) : 0 };
+        totalNights += st.nights;
+        var ppn = Number(meta.pricePerNight != null ? meta.pricePerNight : (ht ? ht.pricePerNight : 0)) || 0;
+        totalRoomCost += ppn * st.nights;
+        if (meta.status === "מאושר" || meta.status === "שמור עם ביטול חינם") bookedCount++;
+      }
+
+      var budgetCards = [
+        { label: "סה״כ לילות במלונות", val: totalNights + " לילות", sub: stays.length + " מקטעי שהייה" },
+        { label: "אומדן לינה לזוג (חדר 1)", val: "₪" + totalRoomCost.toLocaleString("he-IL"), sub: "לפי מחיר ממוצע ללילה" },
+        { label: "אומדן ל־2 זוגות (2 חדרים)", val: "₪" + (totalRoomCost * 2).toLocaleString("he-IL"), sub: "הערכה מודולרית ניתנת לעריכה" },
+        { label: "סטטוס הזמנות", val: bookedCount + " / " + stays.length, sub: "מקטעים שמורים / מאושרים" }
+      ];
+      var bHtml = "";
+      for (var b = 0; b < budgetCards.length; b++) {
+        bHtml += '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">' +
+          '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(budgetCards[b].label) + '</div>' +
+          '<div class="text-lg font-bold mt-1">' + escapeHtml(budgetCards[b].val) + '</div>' +
+          '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(budgetCards[b].sub) + '</div>' +
+        '</div>';
+      }
+      document.getElementById("hotelBudgetBar").innerHTML = bHtml;
+
+      var staysHtml = "";
+      for (var s = 0; s < stays.length; s++) {
+        var stay = stays[s];
+        var hObj = getHotelById(stay.hotelId);
+        var reg = getRegionObj(stay.region);
+        var sMeta = state.stayMeta[stay.key] || { status: "טרם הוזמן", pricePerNight: hObj ? (hObj.pricePerNight || 0) : 0 };
+        var priceVal = sMeta.pricePerNight != null ? sMeta.pricePerNight : (hObj ? hObj.pricePerNight : 0);
+
+        var swapOpts = "";
+        for (var k = 0; k < state.hotels.length; k++) {
+          var cand = state.hotels[k];
+          swapOpts += '<option value="' + escapeHtml(cand.id) + '"' + (cand.id === stay.hotelId ? ' selected' : '') + '>' + escapeHtml(cand.name) + '</option>';
+        }
+
+        var statusOpts = "";
+        var statuses = ["טרם הוזמן", "שמור עם ביטול חינם", "מאושר"];
+        for (var stIdx = 0; stIdx < statuses.length; stIdx++) {
+          statusOpts += '<option value="' + statuses[stIdx] + '"' + (sMeta.status === statuses[stIdx] ? ' selected' : '') + '>' + statuses[stIdx] + '</option>';
+        }
+
+        staysHtml +=
+          '<div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">' +
+            '<div class="lg:col-span-4 space-y-1">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">לינה #' + stay.stayIndex + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--card)] border border-[var(--border)]">' + escapeHtml(reg.name) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">' + stay.nights + (stay.nights === 1 ? ' לילה' : ' לילות') + '</span>' +
+              '</div>' +
+              '<div class="text-sm font-bold text-[var(--foreground)]">' + escapeHtml(hObj ? hObj.name : "") + '</div>' +
+              '<div class="text-xs text-[var(--muted-foreground)]">' +
+                'צ׳ק-אין: <strong>' + formatDisplayDate(stay.checkInIso) + '</strong> ← צ׳ק-אאוט: <strong>' + formatDisplayDate(stay.checkOutIso) + '</strong>' +
+              '</div>' +
+              (hObj ? '<div class="flex flex-wrap gap-3 text-xs">' +
+                (hObj.url ? '<a href="' + escapeHtml(hObj.url) + '" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">אתר המלון ↗</a>' : '') +
+                (hObj.phone ? '<span class="text-[var(--muted-foreground)]">📞 ' + escapeHtml(hObj.phone) + '</span>' : '') +
+              '</div>' : '') +
+            '</div>' +
+
+            '<div class="lg:col-span-4">' +
+              '<label class="block text-xs text-[var(--muted-foreground)] mb-1">החלף מלון לכל המקטע (' + stay.nights + ' לילות):</label>' +
+              '<select data-stay-swap="' + escapeHtml(stay.key) + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">' +
+                swapOpts +
+              '</select>' +
+            '</div>' +
+
+            '<div class="lg:col-span-2">' +
+              '<label class="block text-xs text-[var(--muted-foreground)] mb-1">סטטוס הזמנה</label>' +
+              '<select data-stay-status="' + escapeHtml(stay.key) + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs">' +
+                statusOpts +
+              '</select>' +
+            '</div>' +
+
+            '<div class="lg:col-span-2">' +
+              '<label class="block text-xs text-[var(--muted-foreground)] mb-1">מחיר ללילה לחדר (₪)</label>' +
+              '<input type="number" min="0" step="50" data-stay-price="' + escapeHtml(stay.key) + '" value="' + escapeHtml(priceVal) + '" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />' +
+              '<div class="text-xs text-[var(--muted-foreground)] mt-0.5">סה״כ חדר: ₪' + (Number(priceVal || 0) * stay.nights).toLocaleString("he-IL") + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+      document.getElementById("staysContainer").innerHTML = staysHtml;
+
+      var catHtml = "";
+      for (var c = 0; c < state.hotels.length; c++) {
+        var ch = state.hotels[c];
+        var cReg = getRegionObj(ch.region);
+        catHtml +=
+          '<div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="font-bold text-xs sm:text-sm">' + escapeHtml(ch.name) + '</div>' +
+              '<span class="shrink-0 px-2 py-0.5 rounded-full text-xs bg-[var(--card)] border border-[var(--border)]">' + escapeHtml(cReg.name) + '</span>' +
+            '</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)]">' + escapeHtml(ch.source || "") + ' • אומדן ₪' + Number(ch.pricePerNight || 0).toLocaleString("he-IL") + '/לילה</div>' +
+            (ch.notes ? '<div class="text-xs text-[var(--foreground)]">' + escapeHtml(ch.notes) + '</div>' : '') +
+            '<div class="flex flex-wrap gap-3 text-xs pt-0.5">' +
+              (ch.url ? '<a href="' + escapeHtml(ch.url) + '" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">אתר רשמי ↗</a>' : '') +
+              (ch.phone ? '<span class="text-[var(--muted-foreground)]">' + escapeHtml(ch.phone) + '</span>' : '') +
+            '</div>' +
+          '</div>';
+      }
+      document.getElementById("hotelCatalogList").innerHTML = catHtml;
+
+      var regOpts = "";
+      for (var rg = 0; rg < REGIONS.length; rg++) {
+        if (REGIONS[rg].id === "flight") continue;
+        regOpts += '<option value="' + REGIONS[rg].id + '">' + escapeHtml(REGIONS[rg].name) + '</option>';
+      }
+      document.getElementById("newHotelRegion").innerHTML = regOpts;
+    }
+
+    function renderTransportTab() {
+      var isCar = state.settings.alpsMode === "car";
+      var summary =
+        '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+          '<div>' +
+            '<h2 class="text-base sm:text-lg font-bold">התצורה הנבחרת כעת: ' + (isCar ? '🚗 שילוב היברידי חכם (רכב באלפים + שינקנסן)' : '🚆 תחבורה ציבורית בלבד לכל הטיול') + '</h2>' +
+            '<p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">' +
+              (isCar
+                ? 'ל־2 זוגות (4 מבוגרים), השכרת מיניוואן ל־4 ימים מאודווארה עד קאנזאווה חוסכת מעברי אוטובוסים צפופים, פותרת את הובלת המזוודות באלפים, ומתحלקת על פני 4 נוסעים.'
+                : 'נסיעה מלאה ברכבות ואוטובוסים. מומלץ לשלוח מזוודות גדולות מטוקיו לקיוטו ביום 4 ולהזמין מושבים באוטובוס Nohi Bus מראש.') +
+            '</p>' +
+          '</div>' +
+          '<button type="button" id="btnToggleAlpsFromTab" class="shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">' +
+            (isCar ? 'עבור לתצוגת תחבורה ציבורית' : 'עבור לתצוגת רכב באלפים (מומלץ)') +
+          '</button>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2">' +
+          '<div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+            '<div class="text-xs font-bold">1. טוקיו (ימים 1–3)</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] mt-1">מטרו ורכבות עירוניות (Yamanote / Tokyo Metro) עם כרטיס Suica.</div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+            '<div class="text-xs font-bold">2. האלפים (ימים 4–7)</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] mt-1">' + (isCar ? 'שינקנסן לאודווארה ← מיניוואן 7–8 מושבים דרך האקונה, פוג׳י, נגאנו, מצומוטו, טקיאמה ושירקאווה-גו לקאנזאווה.' : 'רומנסקאר להאקונה ← אוטובוסים ורכבות לנגאנו ומצומוטו ← אוטובוס Nohi לטקיאמה, שירקאווה-גו וקאנזאווה.') + '</div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+            '<div class="text-xs font-bold">3. קאנזאווה ← קיוטו (ימים 8–12)</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] mt-1">Hokuriku Shinkansen + Thunderbird לקיוטו, וטיול יום קל ברכבת לנארה.</div>' +
+          '</div>' +
+          '<div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+            '<div class="text-xs font-bold">4. אוקיאמה והירושימה ← טוקיו (ימים 13–17)</div>' +
+            '<div class="text-xs text-[var(--muted-foreground)] mt-1">שליחת מזוודות מקיוטו לטוקיו + שינקנסן מהיר מערבה וחזרה לטוקיו.</div>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("transportDynamicSummary").innerHTML = summary;
+    }
+
+    function renderPrepTab() {
+      var doneCount = state.checklist.filter(function(c) { return c.done; }).length;
+      document.getElementById("checklistProgress").textContent = doneCount + " / " + state.checklist.length + " הושלמו";
+
+      var cHtml = "";
+      for (var i = 0; i < state.checklist.length; i++) {
+        var item = state.checklist[i];
+        cHtml +=
+          '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]">' +
+            '<label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">' +
+              '<input type="checkbox" data-chk-toggle="' + escapeHtml(item.id) + '" ' + (item.done ? 'checked' : '') + ' class="accent-[var(--primary)] shrink-0" />' +
+              '<span class="text-xs sm:text-sm ' + (item.done ? 'line-through opacity-60' : '') + '">' + escapeHtml(item.text) + '</span>' +
+            '</label>' +
+            '<button type="button" data-chk-del="' + escapeHtml(item.id) + '" class="px-2 py-1 rounded text-xs text-[var(--error)] hover:bg-[var(--card)] cursor-pointer">✕</button>' +
+          '</div>';
+      }
+      document.getElementById("checklistGrid").innerHTML = cHtml;
+    }
+
+    function attachDragAndDrop() {
+      var cards = document.querySelectorAll(".day-card");
+      for (var i = 0; i < cards.length; i++) {
+        (function(card) {
+          card.addEventListener("dragstart", function(e) {
+            var tag = (e.target && e.target.tagName || "").toLowerCase();
+            if (tag === "input" || tag === "textarea" || tag === "select") {
+              e.preventDefault();
+              return;
+            }
+            dragSourceIdx = Number(card.getAttribute("data-day-idx"));
+            e.dataTransfer.effectAllowed = "move";
+          });
+          card.addEventListener("dragover", function(e) {
+            e.preventDefault();
+            card.classList.add("drag-over");
+          });
+          card.addEventListener("dragleave", function() {
+            card.classList.remove("drag-over");
+          });
+          card.addEventListener("drop", function(e) {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            var targetIdx = Number(card.getAttribute("data-day-idx"));
+            if (dragSourceIdx !== null && dragSourceIdx !== targetIdx) {
+              var moved = state.days.splice(dragSourceIdx, 1)[0];
+              state.days.splice(targetIdx, 0, moved);
+              dragSourceIdx = null;
+              saveState();
+              renderAll();
+              showToast("סדר הימים עודכן והתאריכים חושבו מחדש");
+            }
+          });
+        })(cards[i]);
+      }
+    }
+
+    function generateWhatsappText() {
+      var lines = [];
+      lines.push("🇯🇵 *תכנית טיול יפן – 2 זוגות (אפריל 2027)*");
+      lines.push("מבוססת מסלול דרכים (ללא פארקי שעשועים)");
+      lines.push("✈️ המראה מישראל: " + formatDisplayDate(state.settings.departIsraelDate));
+      lines.push("🛬 נחיתה בטוקיו: " + formatDisplayDate(state.settings.arrivalDate) + " בשעה " + state.settings.arrivalTime);
+      var retIso = addDaysIso(state.settings.arrivalDate, Math.max(0, state.days.length - 1));
+      lines.push("🛫 חזרה מטוקיו: " + formatDisplayDate(retIso) + " בשעה " + state.settings.returnTime);
+      lines.push("🚗 תחבורה באלפים: " + (state.settings.alpsMode === "car" ? "מיניוואן שכור (אודווארה ← קאנזאווה)" : "תחבורה ציבורית"));
+      lines.push("");
+
+      for (var i = 0; i < state.days.length; i++) {
+        var d = state.days[i];
+        var dt = formatDisplayDate(addDaysIso(state.settings.arrivalDate, i));
+        var h = getHotelById(d.hotelId);
+        lines.push("*יום " + (i + 1) + " (" + dt + ", " + getHebrewWeekday(addDaysIso(state.settings.arrivalDate, i)) + "): " + d.title + "*");
+        for (var a = 0; a < d.activities.length; a++) {
+          lines.push("  • " + d.activities[a].text + (d.activities[a].optional ? " (אופציונלי)" : ""));
+        }
+        lines.push("  🏨 לינה: " + (h ? h.name : "טיסה חזרה"));
+        lines.push("");
+      }
+      return lines.join("\n");
+    }
+
+    // Event Bindings
+    document.getElementById("departIsraelDate").addEventListener("change", function(e) {
+      state.settings.departIsraelDate = e.target.value;
+      state.settings.departManual = true;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnAutoDepart").addEventListener("click", function() {
+      state.settings.departManual = false;
+      state.settings.departIsraelDate = addDaysIso(state.settings.arrivalDate, -1);
+      saveState();
+      renderAll();
+      showToast("תאריך ההמראה סונכרן ליום לפני הנחיתה");
+    });
+
+    document.getElementById("arrivalDate").addEventListener("change", function(e) {
+      state.settings.arrivalDate = e.target.value;
+      if (!state.settings.departManual) {
+        state.settings.departIsraelDate = addDaysIso(state.settings.arrivalDate, -1);
+      }
+      saveState();
+      renderAll();
+      showToast("כל תאריכי המסלול עודכנו אוטומטית");
+    });
+
+    document.getElementById("arrivalTime").addEventListener("change", function(e) {
+      state.settings.arrivalTime = e.target.value;
+      saveState();
+      renderHeaderControls();
+    });
+
+    document.getElementById("returnTime").addEventListener("change", function(e) {
+      state.settings.returnTime = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("modeCarBtn").addEventListener("click", function() {
+      state.settings.alpsMode = "car";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("modeTransitBtn").addEventListener("click", function() {
+      state.settings.alpsMode = "transit";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnClearRegionFilter").addEventListener("click", function() {
+      state.ui.regionFilter = "all";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("daySearch").addEventListener("input", function(e) {
+      state.ui.search = e.target.value;
+      saveState();
+      renderDaysTab();
+    });
+
+    document.getElementById("btnExpandAll").addEventListener("click", function() {
+      for (var i = 0; i < state.days.length; i++) state.days[i].expanded = true;
+      saveState();
+      renderDaysTab();
+    });
+
+    document.getElementById("btnCollapseAll").addEventListener("click", function() {
+      for (var i = 0; i < state.days.length; i++) state.days[i].expanded = false;
+      saveState();
+      renderDaysTab();
+    });
+
+    document.getElementById("btnAddDay").addEventListener("click", function() {
+      var insertPos = Math.max(0, state.days.length - 1);
+      var prev = state.days[Math.max(0, insertPos - 1)];
+      state.days.splice(insertPos, 0, {
+        id: uid(),
+        title: "יום חופשי / תוספת מותאמת אישית",
+        region: prev ? prev.region : "tokyo",
+        hotelId: prev ? prev.hotelId : "h-lavista",
+        transport: "metro",
+        drahimRef: "יום נוסף מותאם",
+        notes: "",
+        expanded: true,
+        activities: [act("פעילות מותאמת אישית", "culture", false, false)]
+      });
+      saveState();
+      renderAll();
+      showToast("נוסף יום חדש לפני יום החזרה והתאריכים חושבו מחדש");
+    });
+
+    document.getElementById("btnCopyWhatsapp").addEventListener("click", function() {
+      var txt = generateWhatsappText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast("סיכום הטיול הועתק ללוח – מוכן להדבקה בוואטסאפ!");
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("סיכום הטיול הועתק ללוח");
+      }
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", function() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "japan-trip-april-2027.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("קובץ הגיבוי הורד בהצלחה");
+    });
+
+    document.getElementById("inputImportJson").addEventListener("change", function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.days) || !Array.isArray(parsed.hotels)) {
+            showToast("קובץ JSON אינו תקין");
+            return;
+          }
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast("התכנית יובאה בהצלחה");
+        } catch (err) {
+          showToast("שגיאה בקריאת הקובץ");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", function() {
+      window.print();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", function() {
+      if (!confirm("לאפס את כל השינויים ולחזור לתכנית המקורית המבוססת על מסלול דרכים (4–20 באפריל 2027)?")) return;
+      state = createDefaultState();
+      saveState();
+      renderAll();
+      showToast("התכנית אופסה לברירת המחדל");
+    });
+
+    document.getElementById("addHotelForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var name = document.getElementById("newHotelName").value.trim();
+      if (!name) return;
+      state.hotels.push({
+        id: "h_" + uid(),
+        name: name,
+        region: document.getElementById("newHotelRegion").value,
+        source: "מותאם אישית",
+        url: document.getElementById("newHotelUrl").value.trim(),
+        phone: "",
+        pricePerNight: Number(document.getElementById("newHotelPrice").value) || 0,
+        notes: document.getElementById("newHotelNotes").value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderAll();
+      showToast("המלון נוסף לקטלוג וזמין לבחירה בכל הימים");
+    });
+
+    document.getElementById("addChecklistForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var inp = document.getElementById("newChecklistInput");
+      var val = inp.value.trim();
+      if (!val) return;
+      state.checklist.push({ id: uid(), text: val, done: false });
+      inp.value = "";
+      saveState();
+      renderPrepTab();
+    });
+
+    // Global Delegated Clicks & Changes
+    document.addEventListener("click", function(e) {
+      var t = e.target;
+
+      var tabBtn = t.closest("[data-tab]");
+      if (tabBtn) {
+        state.ui.activeTab = tabBtn.getAttribute("data-tab");
+        saveState();
+        renderAll();
+        return;
+      }
+
+      if (t.id === "btnToggleAlpsFromTab") {
+        state.settings.alpsMode = state.settings.alpsMode === "car" ? "transit" : "car";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      var rib = t.closest("[data-ribbon-region]");
+      if (rib) {
+        var rId = rib.getAttribute("data-ribbon-region");
+        state.ui.regionFilter = state.ui.regionFilter === rId ? "all" : rId;
+        state.ui.activeTab = "days";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      var filt = t.closest("[data-filter-region]");
+      if (filt) {
+        state.ui.regionFilter = filt.getAttribute("data-filter-region");
+        saveState();
+        renderAll();
+        return;
+      }
+
+      var tog = t.closest("[data-day-toggle]");
+      if (tog) {
+        var dId = tog.getAttribute("data-day-toggle");
+        var day = state.days.find(function(x) { return x.id === dId; });
+        if (day) {
+          day.expanded = !day.expanded;
+          saveState();
+          renderDaysTab();
+        }
+        return;
+      }
+
+      var up = t.closest("[data-day-up]");
+      if (up) {
+        var iUp = Number(up.getAttribute("data-day-up"));
+        if (iUp > 0) {
+          var tmp = state.days[iUp - 1];
+          state.days[iUp - 1] = state.days[iUp];
+          state.days[iUp] = tmp;
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      var dn = t.closest("[data-day-down]");
+      if (dn) {
+        var iDn = Number(dn.getAttribute("data-day-down"));
+        if (iDn < state.days.length - 1) {
+          var tmp2 = state.days[iDn + 1];
+          state.days[iDn + 1] = state.days[iDn];
+          state.days[iDn] = tmp2;
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      var ins = t.closest("[data-day-insert]");
+      if (ins) {
+        var iIns = Number(ins.getAttribute("data-day-insert"));
+        var base = state.days[iIns];
+        state.days.splice(iIns + 1, 0, {
+          id: uid(),
+          title: "יום נוסף ב" + getRegionObj(base.region).name,
+          region: base.region,
+          hotelId: base.hotelId,
+          transport: base.transport,
+          drahimRef: "יום נוסף",
+          notes: "",
+          expanded: true,
+          activities: [act("פעילות מתוכננת", "culture", false, false)]
+        });
+        saveState();
+        renderAll();
+        showToast("יום חדש נוסף ותאריכי ההמשך עודכנו");
+        return;
+      }
+
+      var delDay = t.closest("[data-day-del]");
+      if (delDay) {
+        if (state.days.length <= 1) { showToast("לא ניתן למחוק את היום האחרון"); return; }
+        var iDel = Number(delDay.getAttribute("data-day-del"));
+        if (confirm("למחוק את יום " + (iDel + 1) + "?")) {
+          state.days.splice(iDel, 1);
+          saveState();
+          renderAll();
+          showToast("היום נמחק והתאריכים עודכנו");
+        }
+        return;
+      }
+
+      var actOpt = t.closest("[data-act-opt]");
+      if (actOpt) {
+        var parts = actOpt.getAttribute("data-act-opt").split("::");
+        var dObj = state.days.find(function(x) { return x.id === parts[0]; });
+        var aObj = dObj && dObj.activities.find(function(x) { return x.id === parts[1]; });
+        if (aObj) {
+          aObj.optional = !aObj.optional;
+          saveState();
+          renderDaysTab();
+        }
+        return;
+      }
+
+      var actDel = t.closest("[data-act-del]");
+      if (actDel) {
+        var pDel = actDel.getAttribute("data-act-del").split("::");
+        var dO = state.days.find(function(x) { return x.id === pDel[0]; });
+        if (dO) {
+          dO.activities = dO.activities.filter(function(x) { return x.id !== pDel[1]; });
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      var chkDel = t.closest("[data-chk-del]");
+      if (chkDel) {
+        var cid = chkDel.getAttribute("data-chk-del");
+        state.checklist = state.checklist.filter(function(x) { return x.id !== cid; });
+        saveState();
+        renderPrepTab();
+      }
+    });
+
+    document.addEventListener("change", function(e) {
+      var t = e.target;
+
+      if (t.hasAttribute("data-day-hotel")) {
+        var d = state.days.find(function(x) { return x.id === t.getAttribute("data-day-hotel"); });
+        if (d) { d.hotelId = t.value || null; saveState(); renderAll(); }
+        return;
+      }
+
+      if (t.hasAttribute("data-day-region")) {
+        var dR = state.days.find(function(x) { return x.id === t.getAttribute("data-day-region"); });
+        if (dR) { dR.region = t.value; saveState(); renderAll(); }
+        return;
+      }
+
+      if (t.hasAttribute("data-day-transport")) {
+        var dT = state.days.find(function(x) { return x.id === t.getAttribute("data-day-transport"); });
+        if (dT) { dT.transport = t.value; saveState(); renderAll(); }
+        return;
+      }
+
+      if (t.hasAttribute("data-act-toggle")) {
+        var p = t.getAttribute("data-act-toggle").split("::");
+        var dA = state.days.find(function(x) { return x.id === p[0]; });
+        var aA = dA && dA.activities.find(function(x) { return x.id === p[1]; });
+        if (aA) { aA.done = t.checked; saveState(); renderAll(); }
+        return;
+      }
+
+      if (t.hasAttribute("data-act-cat")) {
+        var pC = t.getAttribute("data-act-cat").split("::");
+        var dC = state.days.find(function(x) { return x.id === pC[0]; });
+        var aC = dC && dC.activities.find(function(x) { return x.id === pC[1]; });
+        if (aC) { aC.category = t.value; saveState(); renderDaysTab(); }
+        return;
+      }
+
+      if (t.hasAttribute("data-act-move")) {
+        var targetDayIdx = Number(t.value);
+        if (isNaN(targetDayIdx)) return;
+        var pM = t.getAttribute("data-act-move").split("::");
+        var srcDay = state.days.find(function(x) { return x.id === pM[0]; });
+        var dstDay = state.days[targetDayIdx];
+        if (srcDay && dstDay) {
+          var aIdx = srcDay.activities.findIndex(function(x) { return x.id === pM[1]; });
+          if (aIdx !== -1) {
+            var movedAct = srcDay.activities.splice(aIdx, 1)[0];
+            dstDay.activities.push(movedAct);
+            dstDay.expanded = true;
+            saveState();
+            renderAll();
+            showToast("הפעילות הועברה ליום " + (targetDayIdx + 1));
+          }
+        }
+        return;
+      }
+
+      if (t.hasAttribute("data-stay-swap")) {
+        var key = t.getAttribute("data-stay-swap");
+        var newHotelId = t.value;
+        var stays = computeStays();
+        var stayObj = stays.find(function(x) { return x.key === key; });
+        if (stayObj) {
+          for (var i = stayObj.startIdx; i <= stayObj.endIdx; i++) {
+            state.days[i].hotelId = newHotelId;
+          }
+          saveState();
+          renderAll();
+          showToast("המלון הוחלף לכל לילות השהייה");
+        }
+        return;
+      }
+
+      if (t.hasAttribute("data-stay-status")) {
+        var sk = t.getAttribute("data-stay-status");
+        state.stayMeta[sk] = state.stayMeta[sk] || {};
+        state.stayMeta[sk].status = t.value;
+        saveState();
+        renderHotelsTab();
+        return;
+      }
+
+      if (t.hasAttribute("data-stay-price")) {
+        var pk = t.getAttribute("data-stay-price");
+        state.stayMeta[pk] = state.stayMeta[pk] || {};
+        state.stayMeta[pk].pricePerNight = Number(t.value) || 0;
+        saveState();
+        renderHotelsTab();
+        return;
+      }
+
+      if (t.hasAttribute("data-chk-toggle")) {
+        var cid = t.getAttribute("data-chk-toggle");
+        var ci = state.checklist.find(function(x) { return x.id === cid; });
+        if (ci) { ci.done = t.checked; saveState(); renderPrepTab(); }
+      }
+    });
+
+    document.addEventListener("input", function(e) {
+      var t = e.target;
+      if (t.hasAttribute("data-day-title")) {
+        var d = state.days.find(function(x) { return x.id === t.getAttribute("data-day-title"); });
+        if (d) { d.title = t.value; saveState(); }
+      } else if (t.hasAttribute("data-day-notes")) {
+        var dN = state.days.find(function(x) { return x.id === t.getAttribute("data-day-notes"); });
+        if (dN) { dN.notes = t.value; saveState(); }
+      } else if (t.hasAttribute("data-act-text")) {
+        var p = t.getAttribute("data-act-text").split("::");
+        var dA = state.days.find(function(x) { return x.id === p[0]; });
+        var aA = dA && dA.activities.find(function(x) { return x.id === p[1]; });
+        if (aA) { aA.text = t.value; saveState(); }
+      }
+    });
+
+    document.addEventListener("submit", function(e) {
+      var form = e.target;
+      if (form.hasAttribute("data-add-act-form")) {
+        e.preventDefault();
+        var dId = form.getAttribute("data-add-act-form");
+        var d = state.days.find(function(x) { return x.id === dId; });
+        var txt = form.elements.text.value.trim();
+        var cat = form.elements.cat.value;
+        if (d && txt) {
+          d.activities.push(act(txt, cat, false, false));
+          form.elements.text.value = "";
+          saveState();
+          renderAll();
+        }
+      }
+    });
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
